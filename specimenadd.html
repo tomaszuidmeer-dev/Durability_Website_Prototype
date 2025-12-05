@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Add specimens to group</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <h1 id="page-title">Add specimens to group</h1>
+        <div class="page-subtitle" id="in-trial">In trial: <span id="trial-link"></span></div>
+      </div>
+    </div>
+
+    <section class="form-section">
+      <form id="specimen-form" class="form-grid" autocomplete="off">
+        <label>
+          <div class="label">Prefix</div>
+          <input id="prefix" type="text" placeholder="Optional prefix" />
+        </label>
+
+        <label>
+          <div class="label">First seq. no</div>
+          <input id="first-seq" type="text" placeholder="e.g. 0014 or 1400A" />
+        </label>
+
+        <label>
+          <div class="label">Min no of digits</div>
+          <input id="min-digits" type="number" min="0" value="4" />
+        </label>
+
+        <label>
+          <div class="label">No of specimens</div>
+          <input id="count" type="number" min="1" value="1" />
+        </label>
+
+        <div class="form-actions full">
+          <button type="button" id="saveBtn" class="primary">Save</button>
+          <button type="button" id="cancelBtn" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <script>
+      function qs(name){ const p=new URLSearchParams(window.location.search); return p.get(name); }
+      function loadTrials(){ try{return JSON.parse(localStorage.getItem('trials')||'[]')}catch(e){return []} }
+      function setTrials(arr){ localStorage.setItem('trials', JSON.stringify(arr)); }
+
+      const code = qs('code');
+      const gi = qs('gi');
+      const trials = loadTrials();
+      const tidx = code ? trials.findIndex(t=>String(t.code)===String(code)) : -1;
+      const trial = tidx>=0 ? trials[tidx] : null;
+      const groupIndex = (trial && gi!==null) ? parseInt(gi,10) : -1;
+      const group = (trial && trial.groups && groupIndex>=0 && groupIndex < trial.groups.length) ? trial.groups[groupIndex] : null;
+
+      const trialLink = document.getElementById('trial-link');
+      const pageTitle = document.getElementById('page-title');
+      if (trial && group) {
+        const a = document.createElement('a');
+        a.href = `group.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}`;
+        a.textContent = `${group.no || ''}: ${group.name || ''}`;
+        trialLink.appendChild(a);
+        pageTitle.textContent = `Add specimens to group ${group.no || ''}`;
+      } else {
+        trialLink.textContent = 'Unknown trial/group';
+      }
+
+      function parseSeq(s) {
+        // Accept digits with optional trailing letters (letters only at end)
+        if (!s) return null;
+        const m = s.match(/^(\d+)([A-Za-z]*)$/);
+        return m ? {num: parseInt(m[1],10), numStr: m[1], suffix: (m[2]||'')} : null;
+      }
+
+      document.getElementById('saveBtn').addEventListener('click', ()=>{
+        if (!trial || !group) { alert('No trial/group selected'); return; }
+        const prefix = document.getElementById('prefix').value || '';
+        const firstSeq = document.getElementById('first-seq').value.trim();
+        const minDigits = parseInt(document.getElementById('min-digits').value,10) || 0;
+        const count = parseInt(document.getElementById('count').value,10) || 0;
+        if (!firstSeq) { alert('Please enter First seq. no'); return; }
+        const parsed = parseSeq(firstSeq);
+        if (!parsed) { alert('First seq. must be digits optionally followed by letters (letters only at the end), e.g. 0007 or 1400A'); return; }
+        if (count < 1) { alert('No of specimens must be at least 1'); return; }
+
+        // Generate specimens
+        const specimens = group.specimens || [];
+        for (let i=0;i<count;i++){
+          const curNum = parsed.num + i;
+          const numStr = String(curNum).padStart(minDigits, '0');
+          const codeStr = `${prefix}${numStr}${parsed.suffix}`;
+          specimens.push({ tag: codeStr, site:'', installation:'', installedPosition:'', retention:'', exclType:'', dateFailed:'', lifetime:'' });
+        }
+        trials[tidx].groups = trials[tidx].groups || [];
+        trials[tidx].groups[groupIndex].specimens = specimens;
+        setTrials(trials);
+        // navigate back to group specimens panel
+        window.location.href = `group.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}&panel=specimens`;
+      });
+
+      document.getElementById('cancelBtn').addEventListener('click', ()=>{
+        if (trial) window.location.href = `group.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}&panel=specimens`; else window.location.href='workplans.html';
+      });
+    </script>
+  </main>
+</body>
+</html>

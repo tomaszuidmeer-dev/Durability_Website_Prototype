@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Trial data</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <h1 id="trial-heading">Trial</h1>
+        <div class="tabs">
+          <button type="button" class="tab-btn">Trial details</button>
+          <button type="button" class="tab-btn">Trial groups</button>
+          <button type="button" class="tab-btn">All specimens</button>
+          <button type="button" class="tab-btn">Site inspections</button>
+          <button type="button" class="tab-btn">Group statements</button>
+          <button type="button" class="tab-btn">Linked documents</button>
+          <button type="button" class="tab-btn">Auditing</button>
+        </div>
+      </div>
+      <div>
+        <button id="editBtn" class="primary">Edit</button>
+      </div>
+    </div>
+
+    <!-- Main panels: the Trial Details main panel contains the sub-tabs and all content beneath the black line -->
+    <div class="main-panels">
+      <div id="main-panel-details" class="main-panel active">
+        <section class="form-section">
+          <!-- Sub-tabs (General + others) separated by a black line -->
+          <div class="subtabs" id="subtabs">
+            <button type="button" class="subtab-btn active" data-target="panel-general">General</button>
+            <button type="button" class="subtab-btn" data-target="panel-sample">Sample description</button>
+            <button type="button" class="subtab-btn" data-target="panel-treatment">Treatment</button>
+            <button type="button" class="subtab-btn" data-target="panel-testing">Testing & Analysis</button>
+          </div>
+
+          <div class="tab-panels">
+            <div id="panel-general" class="panel active">
+              <form class="form-grid readonly" id="trial-form">
+            <label>
+              <div class="label">Trial code</div>
+              <input id="t-code" type="text" readonly />
+            </label>
+
+            <label>
+              <div class="label">Trial name</div>
+              <input id="t-name" type="text" readonly />
+            </label>
+
+            <label>
+              <div class="label">Trial type</div>
+              <input id="t-type" type="text" readonly />
+            </label>
+
+            <label>
+              <div class="label">Work plan</div>
+              <input id="t-workplan" type="text" readonly />
+            </label>
+
+            <label>
+              <div class="label">Lab book reference</div>
+              <input id="t-labref" type="text" readonly />
+            </label>
+
+            <label class="full">
+              <div class="label">Description</div>
+              <textarea id="t-description" rows="3" readonly></textarea>
+            </label>
+
+            <label class="full">
+              <div class="label">Notes</div>
+              <textarea id="t-notes" rows="2" readonly></textarea>
+            </label>
+              </form>
+            </div>
+
+            <div id="panel-sample" class="panel">
+              <div class="form-grid" style="grid-template-columns: repeat(3, 1fr); gap:1rem;">
+                <label>
+                  <div class="label">Primary material</div>
+                  <input id="t-primary-material" type="text" readonly />
+                </label>
+
+                <label>
+                  <div class="label">Primary species</div>
+                  <input id="t-primary-species" type="text" />
+                </label>
+
+                <label>
+                  <div class="label">Planned sample ages</div>
+                  <input id="t-planned-ages" type="text" />
+                </label>
+
+                <label class="full" style="grid-column: 1 / -1;">
+                  <div class="label">Planned sample dimensions</div>
+                  <input id="t-planned-dimensions" type="text" />
+                </label>
+
+                <label class="full" style="grid-column: 1 / -1;">
+                  <div class="label">Sample spacing</div>
+                  <input id="t-sample-spacing" type="text" />
+                </label>
+              </div>
+            </div>
+
+            <div id="panel-treatment" class="panel">
+              <div class="placeholder">Treatment content will go here.</div>
+            </div>
+
+            <div id="panel-testing" class="panel">
+              <div class="placeholder">Testing & Analysis content will go here.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Placeholder panels for the other top-level tabs; content can be added later -->
+      <div id="main-panel-groups" class="main-panel">
+        <div class="table-wrap">
+          <div class="table-controls">&nbsp;</div>
+          <div class="table-container">
+            <table class="treatment-table">
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Name</th>
+                  <th>Material</th>
+                  <th>Species</th>
+                  <th>Treatment</th>
+                  <th>Solvent</th>
+                  <th>Conc.</th>
+                  <th>Unit conc</th>
+                  <th>Process</th>
+                  <th>Vac/press</th>
+                  <th>Unit v/p</th>
+                  <th>Retention</th>
+                  <th>Unit ret</th>
+                  <th>Installed</th>
+                  <th>Yr failed</th>
+                  <th>Lifetime</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="16" style="text-align:center;padding:2.5rem;color:var(--muted);">No data to display</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;">
+            <div>
+              <button type="button" class="primary small" id="add-group-btn">+ Add a group</button>
+            </div>
+            <div style="color:var(--muted);">Page Size:
+              <select style="margin-left:.5rem;padding:.25rem .4rem;border:1px solid var(--border);border-radius:6px;">
+                <option>20</option>
+                <option>50</option>
+                <option>100</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="main-panel-specimens" class="main-panel">
+        <div class="placeholder">All specimens content will go here.</div>
+      </div>
+      <div id="main-panel-inspections" class="main-panel">
+        <div class="placeholder">Site inspections content will go here.</div>
+      </div>
+      <div id="main-panel-statements" class="main-panel">
+        <div class="placeholder">Group statements content will go here.</div>
+      </div>
+      <div id="main-panel-docs" class="main-panel">
+        <div class="placeholder">Linked documents content will go here.</div>
+      </div>
+      <div id="main-panel-auditing" class="main-panel">
+        <div class="placeholder">Auditing content will go here.</div>
+      </div>
+    </div>
+
+    <script>
+      // Parse code from query string
+      function qs(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+      }
+
+      function loadTrials() {
+        try { return JSON.parse(localStorage.getItem('trials') || '[]'); }
+        catch (e) { return []; }
+      }
+
+      const codeParam = qs('code');
+      let trials = loadTrials();
+      let idx = -1;
+      if (codeParam) {
+        idx = trials.findIndex(t => String(t.code) === String(codeParam));
+      }
+      const trial = idx >= 0 ? trials[idx] : null;
+
+      const heading = document.getElementById('trial-heading');
+
+      if (!trial) {
+        heading.textContent = 'Trial not found';
+      } else {
+        function populateFields(data) {
+          heading.textContent = `Trial ${data.code || ''}: ${data.name || ''}`;
+          document.getElementById('t-code').value = data.code || '';
+          document.getElementById('t-name').value = data.name || '';
+          document.getElementById('t-type').value = data.type || '';
+          document.getElementById('t-workplan').value = data.workplan || '';
+          document.getElementById('t-labref').value = data.labRef || '';
+          document.getElementById('t-description').value = data.description || '';
+          document.getElementById('t-notes').value = data.notes || '';
+          // sample description fields
+          document.getElementById('t-primary-material').value = data.primaryMaterial || 'Wood';
+          document.getElementById('t-primary-species').value = data.primarySpecies || '';
+          document.getElementById('t-planned-ages').value = data.plannedAges || '';
+          document.getElementById('t-planned-dimensions').value = data.plannedDimensions || '';
+          document.getElementById('t-sample-spacing').value = data.sampleSpacing || '';
+          // render groups into the Trial Groups table (if any)
+          renderGroups(data.groups || []);
+        }
+
+        // Render saved groups into the groups table in the main-panel-groups
+        function renderGroups(groups) {
+          const tbody = document.querySelector('#main-panel-groups .treatment-table tbody');
+          if (!tbody) return;
+          if (!groups || !groups.length) {
+            tbody.innerHTML = `<tr><td colspan="16" style="text-align:center;padding:2.5rem;color:var(--muted);">No data to display</td></tr>`;
+            return;
+          }
+          // build rows
+          tbody.innerHTML = groups.map((g, i) => {
+            const no = g.no || '';
+            const name = (g.name || '');
+            const material = g.material || '';
+            const species = g.species || '';
+            const treatment = (g.description || g.treatment || '');
+            const solvent = g.solvent || '';
+            const conc = g.conc || '';
+            const unitConc = g.unitConc || '';
+            const process = g.process || '';
+            const vacpress = g.vacpress || '';
+            const unitVP = g.unitVP || '';
+            const retention = g.retention || '';
+            const unitRet = g.unitRet || '';
+            const installed = g.dateInstalled || g.installed || '';
+            const yrFailed = g.yearFailed || '';
+            const lifetime = g.meanLifetime || g.lifetime || '';
+            const href = `group.html?code=${encodeURIComponent(trial.code)}&gi=${i}`;
+            return `<tr>
+                      <td><a href="${href}">${escapeHtml(no)}</a></td>
+                      <td><a href="${href}">${escapeHtml(name)}</a></td>
+                      <td>${escapeHtml(material)}</td>
+                      <td>${escapeHtml(species)}</td>
+                      <td>${escapeHtml(treatment)}</td>
+                      <td>${escapeHtml(solvent)}</td>
+                      <td>${escapeHtml(conc)}</td>
+                      <td>${escapeHtml(unitConc)}</td>
+                      <td>${escapeHtml(process)}</td>
+                      <td>${escapeHtml(vacpress)}</td>
+                      <td>${escapeHtml(unitVP)}</td>
+                      <td>${escapeHtml(retention)}</td>
+                      <td>${escapeHtml(unitRet)}</td>
+                      <td>${escapeHtml(installed)}</td>
+                      <td>${escapeHtml(yrFailed)}</td>
+                      <td>${escapeHtml(lifetime)}</td>
+                    </tr>`;
+          }).join('\n');
+        }
+
+        // simple escape to prevent HTML injection from stored data
+        function escapeHtml(s) {
+          if (s === null || s === undefined) return '';
+          return String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        }
+
+        populateFields(trial);
+
+        // Edit / Save / Cancel logic
+        const editBtn = document.getElementById('editBtn');
+        let original = Object.assign({}, trial);
+        let editing = false;
+
+        function setReadonlyMode(makeReadonly) {
+          // inputs and textareas
+          const elems = document.querySelectorAll('#trial-form input, #trial-form textarea, .tab-panels input, .tab-panels textarea');
+          elems.forEach(el => {
+            if (makeReadonly) el.setAttribute('readonly', true); else el.removeAttribute('readonly');
+          });
+          // selects
+          const selects = document.querySelectorAll('.tab-panels select, #trial-form select');
+          selects.forEach(s => { if (makeReadonly) s.setAttribute('disabled', true); else s.removeAttribute('disabled'); });
+        }
+
+        function enterEdit() {
+          editing = true;
+          setReadonlyMode(false);
+          // replace Edit button with Save + Cancel
+          editBtn.textContent = 'Save';
+          editBtn.classList.add('saving');
+          // create cancel button if not exists
+          if (!document.getElementById('editCancel')) {
+            const cancel = document.createElement('button');
+            cancel.id = 'editCancel';
+            cancel.type = 'button';
+            cancel.className = 'secondary';
+            cancel.textContent = 'Cancel';
+            editBtn.parentNode.appendChild(cancel);
+            cancel.addEventListener('click', () => { exitEdit(false); });
+          }
+        }
+
+        function exitEdit(save) {
+          if (save) {
+            // validate
+            const updated = {
+              code: document.getElementById('t-code').value.trim(),
+              name: document.getElementById('t-name').value.trim(),
+              type: document.getElementById('t-type').value.trim(),
+              workplan: document.getElementById('t-workplan').value.trim(),
+              labRef: document.getElementById('t-labref').value.trim(),
+              description: document.getElementById('t-description').value.trim(),
+              notes: document.getElementById('t-notes').value.trim(),
+              // sample description fields
+              primaryMaterial: document.getElementById('t-primary-material').value,
+              primarySpecies: document.getElementById('t-primary-species').value.trim(),
+              plannedAges: document.getElementById('t-planned-ages').value.trim(),
+              plannedDimensions: document.getElementById('t-planned-dimensions').value.trim(),
+              sampleSpacing: document.getElementById('t-sample-spacing').value.trim()
+            };
+            if (!updated.code || !updated.name) { alert('Code and name required'); return; }
+            // save into trials array
+            trials[idx] = updated;
+            localStorage.setItem('trials', JSON.stringify(trials));
+            // if code changed, navigate to new URL with new code
+            if (updated.code !== original.code) {
+              window.location.href = `trial.html?code=${encodeURIComponent(updated.code)}`;
+              return;
+            }
+            original = Object.assign({}, updated);
+            populateFields(updated);
+          } else {
+            // revert
+            populateFields(original);
+          }
+
+          editing = false;
+          setReadonlyMode(true);
+          // restore edit button
+          editBtn.textContent = 'Edit';
+          editBtn.classList.remove('saving');
+          const cancelEl = document.getElementById('editCancel');
+          if (cancelEl) cancelEl.remove();
+        }
+
+        editBtn.addEventListener('click', () => {
+          if (!editing) enterEdit(); else exitEdit(true);
+        });
+        // Subtab switching logic
+        document.querySelectorAll('.subtab-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            document.querySelectorAll('.subtab-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            const target = b.dataset.target;
+            document.querySelectorAll('.tab-panels .panel').forEach(p => p.classList.remove('active'));
+            const panel = document.getElementById(target);
+            if (panel) panel.classList.add('active');
+          });
+        });
+
+        // Main tab switching logic (top-level tabs). Map buttons by index to main-panel IDs.
+        const mainPanelIds = ['main-panel-details','main-panel-groups','main-panel-specimens','main-panel-inspections','main-panel-statements','main-panel-docs','main-panel-auditing'];
+        const mainTabs = document.querySelectorAll('.tabs .tab-btn');
+        function showMainPanel(index){
+          mainTabs.forEach((tb, i) => tb.classList.toggle('active', i === index));
+          mainPanelIds.forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('active', i === index);
+          });
+        }
+        mainTabs.forEach((tb, i) => {
+          tb.addEventListener('click', () => showMainPanel(i));
+        });
+        // Determine which main panel to show on load (support ?panel=groups)
+        const panelParam = qs('panel');
+        const panelIndexMap = { details:0, groups:1, specimens:2, inspections:3, statements:4, docs:5, auditing:6 };
+        const startIndex = (panelParam && panelIndexMap[panelParam]) !== undefined ? panelIndexMap[panelParam] : 0;
+        showMainPanel(startIndex);
+        heading.scrollIntoView({behavior: 'auto', block: 'start'});
+
+        // Wire the Add a group button to open the Group Add page for this trial
+        const addGroupBtn = document.getElementById('add-group-btn');
+        if (addGroupBtn) {
+          addGroupBtn.addEventListener('click', () => {
+            window.location.href = `groupadd.html?code=${encodeURIComponent(trial.code)}`;
+          });
+        }
+      }
+    </script>
+  </main>
+</body>
+</html>

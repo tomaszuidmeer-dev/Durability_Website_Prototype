@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Trial group</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <h1 id="group-heading">Trial group</h1>
+        <div class="tabs">
+          <button type="button" class="tab-btn active">Group details</button>
+          <button type="button" class="tab-btn">Specimens</button>
+          <button type="button" class="tab-btn">Group statements</button>
+          <button type="button" class="tab-btn">Auditing</button>
+        </div>
+      </div>
+      <div>
+        <button id="editBtn" class="primary">Edit</button>
+      </div>
+    </div>
+
+    <!-- Main panels: Group details contains the sub-tabs; Specimens is a top-level panel shown when Specimens tab is active -->
+    <div class="main-panels">
+      <div id="main-panel-details" class="main-panel active">
+        <section class="form-section">
+          <div class="subtabs">
+            <button type="button" class="subtab-btn active" data-target="panel-general">General</button>
+            <button type="button" class="subtab-btn" data-target="panel-sample">Sample description</button>
+            <button type="button" class="subtab-btn" data-target="panel-treatment">Treatment</button>
+          </div>
+
+          <div class="tab-panels">
+            <div id="panel-general" class="panel active">
+              <form class="form-grid readonly" id="group-form">
+                <label>
+                  <div class="label">No</div>
+                  <input id="g-no" type="number" readonly />
+                </label>
+
+                <label>
+                  <div class="label">Name</div>
+                  <input id="g-name" type="text" readonly />
+                </label>
+
+                <label>
+                  <div class="label">Date installed</div>
+                  <input id="g-date-installed" type="date" readonly />
+                </label>
+
+                <label>
+                  <div class="label">Year failed</div>
+                  <input id="g-year-failed" type="number" readonly />
+                </label>
+
+                <label>
+                  <div class="label">Mean lifetime</div>
+                  <input id="g-mean-lifetime" type="number" readonly />
+                </label>
+
+                <label class="full">
+                  <div class="label">Description</div>
+                  <textarea id="g-description" rows="3" readonly></textarea>
+                </label>
+
+                <label class="full">
+                  <div class="label">Notes</div>
+                  <textarea id="g-notes" rows="2" readonly></textarea>
+                </label>
+              </form>
+            </div>
+
+            <div id="panel-sample" class="panel">
+              <div class="placeholder">Sample description content will go here.</div>
+            </div>
+
+            <div id="panel-treatment" class="panel">
+              <div class="placeholder">Treatment content will go here.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="main-panel-specimens" class="main-panel">
+        <div class="table-wrap">
+          <div class="table-controls">&nbsp;</div>
+          <div class="table-container">
+            <table class="specimens-table">
+              <thead>
+                <tr>
+                  <th>Tag</th>
+                  <th>Site</th>
+                  <th>Installation</th>
+                  <th>Installed position</th>
+                  <th>Retention</th>
+                  <th>Excl. type</th>
+                  <th>Date failed</th>
+                  <th>Lifetime</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--muted);">No data to display</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;">
+            <div style="display:flex;align-items:center;">
+              <button type="button" id="add-specimens-btn" class="primary small">+ Add specimens</button>
+              <button type="button" id="delete-specimens-btn" class="secondary small" style="margin-left:.5rem;">Delete specimen(s)</button>
+              <div id="spec-select-actions" style="display:none;gap:.5rem;margin-left:.5rem;">
+                <button type="button" id="confirmDelSpecimens" class="small danger">Delete</button>
+                <button type="button" id="cancelDelSpecimens" class="small">Cancel</button>
+              </div>
+            </div>
+            <div style="color:var(--muted);">Page Size:
+              <select style="margin-left:.5rem;padding:.25rem .4rem;border:1px solid var(--border);border-radius:6px;">
+                <option>20</option>
+                <option>50</option>
+                <option>100</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function qs(name){ const p=new URLSearchParams(window.location.search); return p.get(name); }
+      function loadTrials(){ try{return JSON.parse(localStorage.getItem('trials')||'[]')}catch(e){return []} }
+
+      const code = qs('code');
+      const gi = qs('gi');
+      const trials = loadTrials();
+      const tidx = code ? trials.findIndex(t=>String(t.code)===String(code)) : -1;
+      const trial = tidx>=0 ? trials[tidx] : null;
+      const groupIndex = (trial && gi!==null) ? parseInt(gi,10) : -1;
+      const group = (trial && trial.groups && groupIndex>=0 && groupIndex < trial.groups.length) ? trial.groups[groupIndex] : null;
+
+      const heading = document.getElementById('group-heading');
+      if (!trial || !group) {
+        heading.textContent = 'Group not found';
+      } else {
+        heading.textContent = `Trial group: ${group.no || ''}: ${group.name || ''}`;
+        // fill fields
+        document.getElementById('g-no').value = group.no || '';
+        document.getElementById('g-name').value = group.name || '';
+        document.getElementById('g-date-installed').value = group.dateInstalled || '';
+        document.getElementById('g-year-failed').value = group.yearFailed || '';
+        document.getElementById('g-mean-lifetime').value = group.meanLifetime || '';
+        document.getElementById('g-description').value = group.description || '';
+        document.getElementById('g-notes').value = group.notes || '';
+
+        // Edit/Save/Cancel similar to trial page
+        const editBtn = document.getElementById('editBtn');
+        let editing = false;
+        const original = Object.assign({}, group);
+
+        function setReadonlyMode(makeReadonly){
+          const elems = document.querySelectorAll('#group-form input, #group-form textarea');
+          elems.forEach(el => { if (makeReadonly) el.setAttribute('readonly', true); else el.removeAttribute('readonly'); });
+        }
+
+        function enterEdit(){
+          editing = true; setReadonlyMode(false);
+          editBtn.textContent = 'Save'; editBtn.classList.add('saving');
+          if (!document.getElementById('editCancel')){
+            const cancel = document.createElement('button'); cancel.id='editCancel'; cancel.type='button'; cancel.className='secondary'; cancel.textContent='Cancel'; editBtn.parentNode.appendChild(cancel);
+            cancel.addEventListener('click', ()=>{ exitEdit(false); });
+          }
+        }
+
+        function exitEdit(save){
+          if (save){
+            const updated = {
+              no: document.getElementById('g-no').value,
+              name: document.getElementById('g-name').value.trim(),
+              dateInstalled: document.getElementById('g-date-installed').value,
+              yearFailed: document.getElementById('g-year-failed').value,
+              meanLifetime: document.getElementById('g-mean-lifetime').value,
+              description: document.getElementById('g-description').value.trim(),
+              notes: document.getElementById('g-notes').value.trim()
+            };
+            if (!updated.name) { alert('Name required'); return; }
+            trials[tidx].groups = trials[tidx].groups || [];
+            trials[tidx].groups[groupIndex] = updated;
+            localStorage.setItem('trials', JSON.stringify(trials));
+            // reload to show updated heading
+            window.location.href = `group.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}`;
+            return;
+          } else {
+            // revert
+            document.getElementById('g-no').value = original.no || '';
+            document.getElementById('g-name').value = original.name || '';
+            document.getElementById('g-date-installed').value = original.dateInstalled || '';
+            document.getElementById('g-year-failed').value = original.yearFailed || '';
+            document.getElementById('g-mean-lifetime').value = original.meanLifetime || '';
+            document.getElementById('g-description').value = original.description || '';
+            document.getElementById('g-notes').value = original.notes || '';
+          }
+          editing = false; setReadonlyMode(true);
+          editBtn.textContent = 'Edit'; editBtn.classList.remove('saving');
+          const cancelEl = document.getElementById('editCancel'); if (cancelEl) cancelEl.remove();
+        }
+
+        editBtn.addEventListener('click', ()=>{ if (!editing) enterEdit(); else exitEdit(true); });
+
+        // Subtab switching
+        document.querySelectorAll('.subtab-btn').forEach(b=>b.addEventListener('click', ()=>{ document.querySelectorAll('.subtab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); const target=b.dataset.target; document.querySelectorAll('.tab-panels .panel').forEach(p=>p.classList.remove('active')); const panel=document.getElementById(target); if(panel) panel.classList.add('active'); }));
+
+        // Main tab switching logic (top-level tabs). Map buttons by index to main-panel IDs.
+        const mainPanelIds = ['main-panel-details','main-panel-specimens','main-panel-statements','main-panel-auditing'];
+        const mainTabs = document.querySelectorAll('.tabs .tab-btn');
+        function showMainPanel(index){
+          mainTabs.forEach((tb, i) => tb.classList.toggle('active', i === index));
+          mainPanelIds.forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('active', i === index);
+          });
+        }
+        mainTabs.forEach((tb, i) => {
+          tb.addEventListener('click', () => showMainPanel(i));
+        });
+        
+        // default to Group details panel on load, but check for panel param
+        const panelParam = qs('panel');
+        const panelIndexMap = { details:0, specimens:1, statements:2, auditing:3 };
+        const startIndex = (panelParam && panelIndexMap[panelParam] !== undefined) ? panelIndexMap[panelParam] : 0;
+        showMainPanel(startIndex);
+        // Remove panel param from URL to clean it up
+        if (panelParam) {
+          const cleanUrl = `group.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}`;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+
+        // Wire Add specimens button
+        const addSpecimensBtn = document.getElementById('add-specimens-btn');
+        if (addSpecimensBtn) {
+          addSpecimensBtn.addEventListener('click', () => {
+            window.location.href = `specimenadd.html?code=${encodeURIComponent(trial.code)}&gi=${groupIndex}`;
+          });
+        }
+
+        // Render helper for specimens table
+        let specimenDeleteMode = false;
+        let selectedSpecimens = new Set();
+
+        function renderSpecimens(specimens) {
+          const tbody = document.querySelector('#main-panel-specimens .specimens-table tbody');
+          if (!tbody) return;
+          if (!specimens || specimens.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--muted);">No data to display</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = specimens.map((s, i) => {
+            const tag = escapeHtml(s.tag || '');
+            const site = escapeHtml(s.site || '');
+            const inst = escapeHtml(s.installation || '');
+            const pos = escapeHtml(s.installedPosition || '');
+            const retention = escapeHtml(s.retention || '');
+            const excl = escapeHtml(s.exclType || '');
+            const dateFailed = escapeHtml(s.dateFailed || '');
+            const lifetime = escapeHtml(s.lifetime || '');
+            return `<tr>
+                      <td class="tag-cell"><span class="tag-text">${tag}</span><span class="spec-row-select"><input type="checkbox" data-index="${i}" class="spec-checkbox" /></span></td>
+                      <td>${site}</td>
+                      <td>${inst}</td>
+                      <td>${pos}</td>
+                      <td>${retention}</td>
+                      <td>${excl}</td>
+                      <td>${dateFailed}</td>
+                      <td>${lifetime}</td>
+                    </tr>`;
+          }).join('\n');
+          // wire checkbox events if in delete mode
+          if (specimenDeleteMode) {
+            document.querySelectorAll('.spec-checkbox').forEach(cb => {
+              const idx = Number(cb.dataset.index);
+              cb.checked = selectedSpecimens.has(idx);
+              cb.addEventListener('change', (e) => {
+                if (e.target.checked) selectedSpecimens.add(idx); else selectedSpecimens.delete(idx);
+                confirmDelSpecimens.disabled = selectedSpecimens.size === 0;
+              });
+            });
+          }
+        }
+
+        function escapeHtml(s) {
+          if (s === null || s === undefined) return '';
+          return String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        }
+
+        // Specimen deletion UI handlers
+        const deleteSpecimensBtn = document.getElementById('delete-specimens-btn');
+        const specSelectActions = document.getElementById('spec-select-actions');
+        const confirmDelSpecimens = document.getElementById('confirmDelSpecimens');
+        const cancelDelSpecimens = document.getElementById('cancelDelSpecimens');
+
+        deleteSpecimensBtn.addEventListener('click', () => {
+          specimenDeleteMode = !specimenDeleteMode;
+          selectedSpecimens.clear();
+          const specimenTable = document.querySelector('#main-panel-specimens .specimens-table');
+          if (specimenTable) specimenTable.classList.toggle('specs-delete-mode', specimenDeleteMode);
+          renderSpecimens(group.specimens || []);
+          specSelectActions.style.display = specimenDeleteMode ? 'flex' : 'none';
+          confirmDelSpecimens.disabled = true;
+        });
+
+        cancelDelSpecimens.addEventListener('click', () => {
+          specimenDeleteMode = false;
+          selectedSpecimens.clear();
+          const specimenTable = document.querySelector('#main-panel-specimens .specimens-table');
+          if (specimenTable) specimenTable.classList.remove('specs-delete-mode');
+          renderSpecimens(group.specimens || []);
+          specSelectActions.style.display = 'none';
+        });
+
+        confirmDelSpecimens.addEventListener('click', () => {
+          if (selectedSpecimens.size === 0) return;
+          // remove selected indices from specimens (reverse order to avoid index shifts)
+          const toDelete = Array.from(selectedSpecimens).sort((a, b) => b - a);
+          let specimens = group.specimens || [];
+          toDelete.forEach(i => {
+            if (i >= 0 && i < specimens.length) {
+              specimens.splice(i, 1);
+            }
+          });
+          trials[tidx].groups[groupIndex].specimens = specimens;
+          localStorage.setItem('trials', JSON.stringify(trials));
+          // exit delete mode and re-render
+          specimenDeleteMode = false;
+          selectedSpecimens.clear();
+          const specimenTable = document.querySelector('#main-panel-specimens .specimens-table');
+          if (specimenTable) specimenTable.classList.remove('specs-delete-mode');
+          renderSpecimens(specimens);
+          specSelectActions.style.display = 'none';
+        });
+
+        // Now render specimens into the Specimens table after all handlers are set up
+        renderSpecimens(group.specimens || []);
+      }
+    </script>
+  </main>
+</body>
+</html>

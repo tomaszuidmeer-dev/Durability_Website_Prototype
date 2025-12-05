@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Add Trial</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="page-header">
+      <h1>Add Trial</h1>
+    </div>
+
+    <form id="add-trial-form" class="form-grid" autocomplete="off">
+      <label>
+        <div class="label">Trial code</div>
+        <input id="trial-code" type="text" />
+      </label>
+
+      <label>
+        <div class="label">Trial name</div>
+        <input id="trial-name" type="text" />
+      </label>
+
+      <label style="position:relative;">
+        <div class="label">Trial type</div>
+        <input id="trial-type" type="text" placeholder="Select a trial type" readonly aria-haspopup="listbox" />
+
+        <div id="type-picker" class="type-picker" role="listbox" aria-label="Trial types" hidden>
+          <div class="type-picker-head">
+            <div class="col-name">Name</div>
+            <div class="col-desc">Description</div>
+          </div>
+          <div class="type-picker-body">
+            <!-- rows injected by JS -->
+          </div>
+        </div>
+      </label>
+
+      <label>
+        <div class="label">Work plan</div>
+        <input id="workplan" type="text" />
+      </label>
+
+      <label>
+        <div class="label">Lab book reference</div>
+        <input id="lab-ref" type="text" />
+      </label>
+
+      <label class="full">
+        <div class="label">Description</div>
+        <textarea id="description" rows="3"></textarea>
+      </label>
+
+      <label class="full">
+        <div class="label">Notes</div>
+        <textarea id="notes" rows="2"></textarea>
+      </label>
+
+      <div class="form-actions full">
+        <button type="button" id="saveBtn" class="primary">Save</button>
+        <button type="button" id="cancelBtn" class="secondary">Cancel</button>
+      </div>
+    </form>
+
+    <script>
+      const form = document.getElementById('add-trial-form');
+      const inputs = {
+        code: document.getElementById('trial-code'),
+        name: document.getElementById('trial-name'),
+        type: document.getElementById('trial-type'),
+        workplan: document.getElementById('workplan'),
+        labRef: document.getElementById('lab-ref'),
+        description: document.getElementById('description'),
+        notes: document.getElementById('notes')
+      };
+
+      // Trial type options (name + optional description)
+      const trialTypeOptions = [
+        {name: '[unknown]', description: ''},
+        {name: 'Beam test', description: ''},
+        {name: 'Composites', description: ''},
+        {name: 'Cross-arms', description: ''},
+        {name: 'Decking', description: ''},
+        {name: 'Embedded', description: ''},
+        {name: 'Fence batten', description: ''},
+        {name: 'Flat panel', description: ''},
+        {name: 'Framing', description: ''},
+        {name: 'Ground proximity', description: ''},
+        {name: 'Lap-joints', description: ''},
+        {name: 'L-joints', description: ''},
+        {name: 'Post', description: ''},
+        {name: 'Rail Units', description: ''},
+        {name: 'Rot box', description: ''},
+        {name: 'Sandwich test', description: ''},
+        {name: 'Service test', description: ''},
+        {name: 'Soil Bed', description: 'A cellar-based Trial where specimens are placed on a soil bed surface, rather than buried or partially submerged. The system treats these as a variation on a standard Stake Trial.'},
+        {name: 'Stake', description: 'Stake trial, as originally managed within PANDUR'},
+        {name: 'Stakelets', description: ''},
+        {name: 'Wall unit', description: ''},
+        {name: 'Weatherboard', description: ''}
+      ];
+
+      // Type picker DOM
+      const typePicker = document.getElementById('type-picker');
+      const typePickerBody = typePicker.querySelector('.type-picker-body');
+
+      function buildTypeRows() {
+        typePickerBody.innerHTML = '';
+        trialTypeOptions.forEach(opt => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'type-row';
+          row.setAttribute('role','option');
+          row.innerHTML = `<div class="col-name">${opt.name}</div><div class="col-desc">${opt.description || ''}</div>`;
+          row.addEventListener('click', () => {
+            inputs.type.value = opt.name;
+            typePicker.hidden = true;
+          });
+          typePickerBody.appendChild(row);
+        });
+      }
+
+      buildTypeRows();
+
+      // Toggle picker when clicking the input
+      inputs.type.addEventListener('click', (e) => {
+        e.stopPropagation();
+        typePicker.hidden = !typePicker.hidden;
+      });
+
+      // Close picker when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!typePicker.contains(e.target) && e.target !== inputs.type) {
+          typePicker.hidden = true;
+        }
+      });
+
+      function getStoredTrials() {
+        try { return JSON.parse(localStorage.getItem('trials') || '[]'); }
+        catch (e) { return []; }
+      }
+
+      function setStoredTrials(arr) { localStorage.setItem('trials', JSON.stringify(arr)); }
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        const newTrial = {
+          code: inputs.code.value.trim(),
+          name: inputs.name.value.trim(),
+          type: inputs.type.value.trim(),
+          workplan: inputs.workplan.value.trim(),
+          labRef: inputs.labRef.value.trim(),
+          description: inputs.description.value.trim(),
+          notes: inputs.notes.value.trim()
+        };
+
+        // Basic validation: require code and name
+        if (!newTrial.code || !newTrial.name) {
+          alert('Please enter a Trial code and Trial name.');
+          return;
+        }
+
+        const existing = getStoredTrials();
+        existing.push(newTrial);
+        setStoredTrials(existing);
+
+        // Redirect back to the list so user sees the saved row
+        window.location.href = 'workplans.html';
+      });
+
+      document.getElementById('cancelBtn').addEventListener('click', () => {
+        // Navigate back to the Work Plans page instead of just clearing the form
+        window.location.href = 'workplans.html';
+      });
+    </script>
+  </main>
+</body>
+</html>

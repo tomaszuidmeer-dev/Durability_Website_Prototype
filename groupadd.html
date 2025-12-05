@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Add a trial group</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* small override to make the page look like the screenshot spacing */
+    .page-subtitle { margin: 0 0 1rem 0; color: var(--muted); }
+    .tabs { margin-top: .25rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <h1>Add a trial group</h1>
+        <div class="page-subtitle" id="in-trial">In trial: <span id="trial-link"></span></div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active">General</button>
+          <button type="button" class="tab-btn">Sample description</button>
+          <button type="button" class="tab-btn">Treatment</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="form-section">
+      <form id="group-form" class="form-grid" autocomplete="off">
+        <label>
+          <div class="label">No</div>
+          <input id="g-no" type="number" min="1" value="1" />
+        </label>
+
+        <label style="grid-column: 2 / -1;">
+          <div class="label">Name</div>
+          <input id="g-name" type="text" />
+        </label>
+
+        <label>
+          <div class="label">Date installed</div>
+          <input id="g-date-installed" type="date" />
+        </label>
+
+        <label>
+          <div class="label">Year failed</div>
+          <input id="g-year-failed" type="number" />
+        </label>
+
+        <label>
+          <div class="label">Mean lifetime</div>
+          <input id="g-mean-lifetime" type="number" />
+        </label>
+
+        <label class="full">
+          <div class="label">Description</div>
+          <textarea id="g-description" rows="3"></textarea>
+        </label>
+
+        <label class="full">
+          <div class="label">Notes</div>
+          <textarea id="g-notes" rows="2"></textarea>
+        </label>
+
+        <div class="form-actions full">
+          <button type="button" id="saveBtn" class="primary">Save</button>
+          <button type="button" id="cancelBtn" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <script>
+      // helper to read query params
+      function qs(name) { const p = new URLSearchParams(window.location.search); return p.get(name); }
+      function loadTrials() { try { return JSON.parse(localStorage.getItem('trials') || '[]'); } catch(e) { return []; } }
+      function setTrials(arr) { localStorage.setItem('trials', JSON.stringify(arr)); }
+
+      const code = qs('code');
+      const trials = loadTrials();
+      const idx = code ? trials.findIndex(t => String(t.code) === String(code)) : -1;
+      const trial = idx >= 0 ? trials[idx] : null;
+
+      const trialLink = document.getElementById('trial-link');
+      if (trial) {
+        const a = document.createElement('a');
+        a.href = `trial.html?code=${encodeURIComponent(trial.code)}&panel=groups`;
+        a.textContent = trial.name || trial.code || 'Unknown trial';
+        trialLink.appendChild(a);
+      } else {
+        trialLink.textContent = 'Unknown trial';
+      }
+
+      // Save handler: append group to trial.groups and redirect back to trial groups
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        if (!trial) { alert('No trial selected'); return; }
+        const group = {
+          no: document.getElementById('g-no').value,
+          name: document.getElementById('g-name').value.trim(),
+          dateInstalled: document.getElementById('g-date-installed').value,
+          yearFailed: document.getElementById('g-year-failed').value,
+          meanLifetime: document.getElementById('g-mean-lifetime').value,
+          description: document.getElementById('g-description').value.trim(),
+          notes: document.getElementById('g-notes').value.trim()
+        };
+        // ensure groups array
+        trials[idx].groups = trials[idx].groups || [];
+        trials[idx].groups.push(group);
+        setTrials(trials);
+        // go back to trial page showing groups
+        window.location.href = `trial.html?code=${encodeURIComponent(trial.code)}&panel=groups`;
+      });
+
+      document.getElementById('cancelBtn').addEventListener('click', () => {
+        if (trial) window.location.href = `trial.html?code=${encodeURIComponent(trial.code)}&panel=groups`; else window.location.href = 'workplans.html';
+      });
+    </script>
+  </main>
+</body>
+</html>

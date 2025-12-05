@@ -1,0 +1,146 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Work Plans & Trials</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <nav class="ribbon" role="navigation" aria-label="Primary">
+        <a class="ribbon__btn nav-xl" href="index.html">Durability</a>
+        <a class="ribbon__btn nav-xl" href="workplans.html">Work Plans & Trials</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Trial list</h1>
+        <div id="selection-actions" class="selection-actions">
+          <button id="confirmDelete" class="small danger">Delete</button>
+          <button id="cancelDelete" class="small">Cancel</button>
+        </div>
+      </div>
+
+      <div class="page-header-right">
+        <a class="primary new-trial-btn" href="addtrial.html">New Trial</a>
+        <button id="deleteToggle" class="neutral new-trial-btn">Delete Trial(s)</button>
+      </div>
+    </div>
+
+    <section class="table-wrap">
+      <table id="trials-table" class="trials">
+        <thead>
+          <tr>
+            <th style="width:3%"></th>
+            <th style="width:6%">Code</th>
+            <th style="width:44%">Name</th>
+            <th style="width:15%">Type</th>
+            <th style="width:15%">Workplan</th>
+            <th style="width:20%">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </section>
+    <script>
+      // Load trials from localStorage (persisted by Add Trial page)
+      function loadTrials() {
+        try {
+          return JSON.parse(localStorage.getItem('trials') || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      let trials = loadTrials();
+      const tbody = document.querySelector('#trials-table tbody');
+      const table = document.getElementById('trials-table');
+      const deleteToggle = document.getElementById('deleteToggle');
+      const selectionActions = document.getElementById('selection-actions');
+      const confirmDelete = document.getElementById('confirmDelete');
+      const cancelDelete = document.getElementById('cancelDelete');
+
+      let deleteMode = false;
+      let selected = new Set();
+
+      function render() {
+        tbody.innerHTML = '';
+        trials.forEach((t, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="row-select"><input type="checkbox" data-index="${i}" class="row-checkbox" /></td>
+            <td><a href="trial.html?code=${encodeURIComponent(t.code || '')}&panel=details">${t.code || ''}</a></td>
+            <td>${t.name || ''}</td>
+            <td>${t.type || ''}</td>
+            <td>${t.workplan || ''}</td>
+            <td>${t.description || ''}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // hide/show checkboxes based on deleteMode
+        if (!deleteMode) {
+          table.classList.remove('select-mode');
+        } else {
+          table.classList.add('select-mode');
+        }
+
+        // wire checkbox events
+        document.querySelectorAll('.row-checkbox').forEach(cb => {
+          const idx = Number(cb.dataset.index);
+          cb.checked = selected.has(idx);
+          cb.addEventListener('change', (e) => {
+            if (e.target.checked) selected.add(idx); else selected.delete(idx);
+            updateSelectionUI();
+          });
+        });
+      }
+
+      function updateSelectionUI() {
+        // Show the delete/cancel actions only when delete mode is active
+        selectionActions.classList.toggle('show', deleteMode);
+        // Disable the confirm delete button until at least one item is selected
+        confirmDelete.disabled = selected.size === 0;
+      }
+
+      deleteToggle.addEventListener('click', () => {
+        deleteMode = !deleteMode;
+        selected.clear();
+        render();
+        updateSelectionUI();
+      });
+
+      cancelDelete.addEventListener('click', () => {
+        // exit delete mode and clear selection
+        deleteMode = false;
+        selected.clear();
+        render();
+        updateSelectionUI();
+      });
+
+      confirmDelete.addEventListener('click', () => {
+        if (selected.size === 0) return;
+        // remove selected indices from trials
+        trials = trials.filter((_, i) => !selected.has(i));
+        localStorage.setItem('trials', JSON.stringify(trials));
+        // exit delete mode and re-render
+        deleteMode = false;
+        selected.clear();
+        render();
+        updateSelectionUI();
+      });
+
+      // initial UI state
+      render();
+      updateSelectionUI();
+    </script>
+  </main>
+</body>
+</html>
